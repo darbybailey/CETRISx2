@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5ef">
+<meta name="description" content="Flip branches and verify the minimum crossings of two matched binary trees. An interactive CETRISx2 combinatorics tool by Darby Bailey.">
+<title>CETRISx2 · Tanglegram lab</title>
+<style>
+:root{--paper:#f4f5ef;--ink:#132e31;--sub:#526663;--line:#d4ded5;--teal:#006952;--lime:#d7f5a2;--cool:#e4f2ed;--white:#fff;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace;--radius:18px}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{background:var(--paper);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--ink);margin:0;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button,select,.button{border:1px solid var(--line);background:var(--white);border-radius:10px;min-height:42px;padding:9px 14px;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+button:hover,.button:hover,select:hover{background:#edf4ee}
+button svg,.button svg,.key svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:active,.button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #148897;outline-offset:3px}
+a{color:var(--teal);text-underline-offset:3px}
+.frame{max-width:1152px;margin:auto;padding:0 28px}
+nav{display:flex;justify-content:space-between;align-items:center;height:74px;border-bottom:1px solid #cdd7ce}
+.mark{display:flex;align-items:center;gap:9px;font-size:22px;letter-spacing:-1.1px;font-weight:780}
+.mark svg{height:34px;width:34px}
+.mark span span{color:var(--teal);font-weight:580;letter-spacing:-.5px}
+.navInfo{display:flex;align-items:center;gap:20px;font-size:14px}
+.navInfo a{color:var(--ink);font-weight:550}
+.byline{color:var(--sub)}
+header{margin:36px 0 25px;display:flex;align-items:end;justify-content:space-between;gap:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,4.8vw,56px);font-weight:640;letter-spacing:-.055em;line-height:1.08}
+header p{margin-top:11px;font-size:17px;line-height:1.45;color:var(--sub)}
+.private{display:flex;align-items:center;gap:7px;font:12px var(--mono);color:var(--sub);padding-bottom:5px;white-space:nowrap}
+.private:before{content:'';width:7px;height:7px;display:inline-block;border-radius:50%;background:#138461}
+main{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:16px;align-items:start}
+.panel{border-radius:var(--radius);border:1px solid var(--line);background:white;min-width:0;overflow:hidden}
+.toolbar,.hint,.resultbar,.actions,.foot{display:flex;align-items:center;gap:8px}
+.toolbar{padding:15px 18px;border-bottom:1px solid #e1e8e0}
+select{max-width:100%;appearance:auto;flex:1 1 auto;margin-right:auto;border:0;background:#f0f4f0;padding-left:12px;padding-right:6px;min-width:0;}
+.visual{padding:10px 12px 2px;position:relative;isolation:isolate}
+.visual:before{content:'';position:absolute;inset:0;background:radial-gradient(#e6ece6 .8px,transparent 1px);background-size:14px 14px;z-index:-1;opacity:.75}
+#board{display:block;width:100%;overflow:visible}
+#board text{font-family:var(--mono);user-select:none;-webkit-user-select:none}
+.branch{stroke:#78928c;fill:none;stroke-width:1.6;stroke-linejoin:round}
+.flip,.leaf,.edge{cursor:pointer;touch-action:manipulation}
+.flip:focus-visible,.leaf:focus-visible{outline:none}
+.flip:hover .pivot,.flip:focus-visible .pivot,.leaf:focus-visible rect,.leaf:hover rect{stroke:#12563f;stroke-width:2.6;fill:var(--lime)}
+.pivot{stroke:#1d544b;fill:white;stroke-width:1.8}
+.switched .pivot{fill:var(--lime)}
+.switched .tick{stroke:#164c42}
+.hint{justify-content:center;border-top:1px solid #e1e8e0;padding:15px 8px;gap:23px;font-size:13px;line-height:1.3;color:var(--sub)}
+.key{display:inline-flex;align-items:center;gap:7px}
+.key svg{width:15px;height:15px}
+.scoreTop{background:var(--ink);color:white;padding:23px 22px 21px}
+.scoreTop h2,.tag{font:600 11px var(--mono);letter-spacing:1.4px;text-transform:uppercase}
+.scoreTop h2{color:#c7dcd7}
+.resultbar{gap:12px;justify-content:space-between;margin:9px 0 13px}
+#score{font-weight:550;line-height:1;letter-spacing:-.06em;font-size:68px;font-variant-numeric:tabular-nums}
+#gap{padding:7px 11px;font-size:12px;line-height:1.25;letter-spacing:.05px;font-weight:550;background:#2b494d;color:#fff;border-radius:20px}
+#gap.at{background:var(--lime);color:var(--ink)}
+.meter{height:5px;background:#57716e;position:relative;border-radius:3px;margin:2px 0 10px}
+#meter{background:var(--lime);height:100%;border-radius:3px;transition:width .16s}
+#floor{background:white;position:absolute;bottom:-3px;height:11px;width:2px}
+#scoreNote{font-size:13px;line-height:1.4;color:#d3e6e0}
+.compare{padding:5px 21px 17px}
+.row{padding:17px 0 13px}
+.row+.row{border-top:1px solid #e0e7de}
+.row h3{font-weight:600;font-size:15px;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+.row h3 strong{font:600 20px var(--mono)}
+.row p,#check{font-size:13px;line-height:1.45;color:var(--sub);margin:5px 0 11px}
+.row button{width:100%;border:0;background:var(--cool);color:var(--teal)}
+.row button:hover{background:#d3eae0}
+.row button.primary{background:var(--teal);color:white}
+.row button.primary:hover{background:#025440}
+.actions{justify-content:space-between;gap:6px}
+.actions button{font-size:13px;padding:8px 9px;flex:1}
+.actions button:last-child{flex:1.5}
+#check{margin:12px 0 0;min-height:18px}
+details{margin-top:15px;border:1px solid var(--line);border-radius:14px;background:#fafbf7}
+summary{padding:18px 22px;line-height:1.4;font-size:15px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:21px;line-height:1}
+details[open] summary:after{content:'−'}
+.explain{padding:0 22px 18px;max-width:810px;line-height:1.65;color:var(--sub);font-size:15px}
+.explain p+p{margin-top:13px}
+.explain strong{color:var(--ink)}
+.foot{padding:25px 0 30px;color:var(--sub);font-size:13px;justify-content:space-between;line-height:1.55}
+dialog{width:min(490px,94vw);border-radius:var(--radius);border:1px solid var(--line);padding:22px;color:var(--ink);margin:auto}
+dialog::backdrop{background:#152e2fc2}
+dialog h2{font-size:25px;letter-spacing:-.035em}
+dialog p{font-size:15px;line-height:1.5;color:var(--sub);margin:10px 0 14px}
+dialog textarea{width:100%;padding:11px;font:16px/1.5 var(--mono);min-height:150px;border:1px solid #a0b4ab;border-radius:8px;background:#f9fbf8;resize:vertical}
+dialog .actions{margin-top:14px}
+dialog .actions button{font-size:15px}
+dialog .actions #apply{background:var(--teal);color:white}
+#err{color:#ae2c23;font-size:14px;margin-top:8px;line-height:1.4}
+.onlyMobile{display:none}
+@media(max-width:900px){
+.frame{padding:0 18px}
+main{grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+.toolbar{padding:12px}
+.toolbar button{padding:9px 10px}
+.hint{gap:10px;font-size:12px;justify-content:space-around}
+.visual{padding:8px 3px}
+.compare{padding:3px 15px 15px}
+.private{display:none}
+}
+@media(max-width:765px){
+.frame{padding:0 max(13px,env(safe-area-inset-left))}
+nav{height:54px}
+.mark{font-size:20px;gap:7px}
+.mark svg{height:27px;width:27px}
+.navInfo{font-size:13px}
+.byline{display:none}
+header{margin:21px 2px 16px}
+h1{font-size:36px}
+header p{margin-top:6px;font-size:15px;line-height:1.38;max-width:390px}
+main{grid-template-columns:minmax(0,1fr);gap:12px}
+.toolbar{padding:9px;gap:6px}
+.toolbar button,.toolbar select{font-size:13px;min-height:40px;padding:8px 9px;gap:5px}
+.visual{padding:4px}
+.hint{padding:10px 4px;font-size:12px;gap:3px}
+.key{gap:5px}
+.scoreTop{padding:14px 16px 13px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+.scoreTop h2{font-size:10px;align-self:end}
+.resultbar{grid-column:2;grid-row:1/3;margin:0;gap:9px;flex-direction:row-reverse}
+#score{font-size:39px}
+#gap{font-size:11px;padding:6px 9px}
+#scoreNote{font-size:12px;align-self:start}
+.meter{display:none}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:0 13px 13px}
+.row{padding:11px 0 13px;display:flex;flex-direction:column}
+.row+.row{border:0}
+.row h3{font-size:14px}
+.row h3 strong{font-size:18px}
+.row p{font-size:12px;margin-bottom:8px;flex:1}
+.row button{padding:7px;font-size:13px}
+.compare .actions,#check{grid-column:1/-1}
+#check{min-height:0;margin-top:9px;font-size:12px}
+.compare .actions button{flex:1}
+.foot{display:block;text-align:center;font-size:12px}
+.foot a{display:block;margin-top:5px}
+details{margin-top:12px}
+summary{padding:15px}
+.explain{padding:0 15px 16px;font-size:14px}
+}
+@media(max-width:390px){
+.toolbar button{padding:8px 7px}
+.toolbar select{padding:8px 2px}
+.toolbar button svg{display:none}
+#gap{padding:5px 7px}
+.hint{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 5h2c5 0 8 14 13 14h3m-3-3 3 3-3 3M3 19h2c2 0 4-3 5-5m4-5c1-2 3-4 5-4h2m-3-3 3 3-3 3"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8 8 0 1 1 2 8"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</defs></svg>
+<div class="frame">
+<nav aria-label="Lab"><div class="mark">
+<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#123436"/><path d="M6 17h4V8h4m-4 9v9h4M28 17h-4V8h-4m4 9v9h-4" fill="none" stroke="white" stroke-linecap="round" stroke-width="2"/><path d="M14 8l6 18M20 8l-6 18" stroke="#c8f596" stroke-width="2" stroke-linecap="round"/></svg>
+<span>CETRIS<span>x2</span></span></div>
+<div class="navInfo"><span class="byline">Darby Bailey</span><a id="help" href="#method">How it works</a></div></nav>
+<header><div><h1>Tanglegram lab</h1><p>Flip branches to untangle two trees. Can you reach the fewest crossings?</p></div><div class="private">Runs on your device</div></header>
+<main>
+<section class="panel" aria-label="Matched trees">
+<div class="toolbar">
+<select id="cases" aria-label="Tree pair"></select>
+<button id="rematch" title="Randomize the right labels and start over"><svg aria-hidden="true"><use href="#shuffle"/></svg>Rematch</button>
+<button id="import"><svg aria-hidden="true"><use href="#code"/></svg>Edit JSON</button>
+</div>
+<div class="visual"><svg id="board" role="group" aria-label="Matched tree diagram"></svg></div>
+<div class="hint"><span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>Tap a node to flip</span><span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="#1578a4" stroke="none"/><path d="M6 6l2-2v8" stroke="white"/></svg>Tap a label to trace</span></div>
+</section>
+<section class="panel" aria-label="Crossing counts">
+<div class="scoreTop" aria-live="polite" aria-atomic="true"><h2>Current crossings</h2>
+<div class="resultbar"><span id="score">–</span><span id="gap"></span></div>
+<div class="meter" aria-hidden="true"><div id="meter"></div><div id="floor"></div></div><p id="scoreNote"></p></div>
+<div class="compare">
+<div class="row"><h3>Local search <strong id="quick"></strong></h3><p>Alternate sides until the count stops falling.</p><button id="tryLocal">Use local layout</button></div>
+<div class="row"><h3>Exact minimum <strong id="exact"></strong></h3><p id="scope"></p><button class="primary" id="solve">Show minimum</button></div>
+<div class="actions">
+<button id="reset"><svg aria-hidden="true"><use href="#restart"/></svg>Reset</button>
+<button id="export"><svg aria-hidden="true"><use href="#save"/></svg>Save proof</button>
+</div>
+<p id="check" role="status"></p>
+</div>
+</section>
+</main>
+<details id="method"><summary>How the minimum is verified</summary>
+<div class="explain">
+<p><strong>The puzzle.</strong> Each label appears once on each tree. Two connecting lines cross if their labels occur in opposite orders. Swapping both children at a node changes the layout. Rematching changes the problem. Reset restores the starting orientations of the current pair.</p>
+<p><strong>Local screening.</strong> With the left order fixed, each pair of labels depends on one right flip at its lowest common ancestor. Choose the cheaper orientation at each right node, then do the same on the left. This produces a feasible upper bound on the minimum. A layout at or below a proposed record rules out a strict improvement by this pair.</p>
+<p><strong>Exact verification.</strong> The lab checks every left orientation with the root fixed. Reversing both full orders preserves crossings, so one root orientation suffices. For each left order the best right flips are independent. The smallest total is the exact minimum for these two trees and their matching. It gives a lower bound on the largest possible minimum over all pairs of that size.</p>
+<p><strong>Reproduction.</strong> Save proof exports both original trees, the optimal flip masks, resulting leaf orders and a histogram of best right scores over the exhaustive left search. Bit zero is the first internal node in left-to-right postorder in the original tree. The lab recounts all inversions in each displayed witness. Paste the exported JSON back into Edit JSON to repeat the search.</p>
+<p><strong>Data.</strong> All calculations stay in this tab. The examples are synthetic. No model or network connection is required.</p>
+</div></details>
+<footer class="foot"><span>CETRISx2 · Darby Bailey · 2026</span><a href="https://github.com/lefttosolve-bio/left-to-solve-biology/pull/256" target="_blank" rel="noopener noreferrer">Related work on Left to Solve</a></footer>
+</div>
+<dialog id="editor" aria-labelledby="editorTitle"><h2 id="editorTitle">Edit tree pair</h2>
+<p>Enter <code>[left, right]</code> with two children at each branch. Use 2–16 leaves labeled from 0 through <em>n</em>−1 exactly once per tree. A saved proof also works.</p>
+<textarea id="json" spellcheck="false" aria-label="Tree pair as JSON" maxlength="100000"></textarea><div id="err" role="alert"></div>
+<div class="actions"><button id="cancel">Cancel</button><button id="apply">Load pair</button></div>
+</dialog>
+<script>
+'use strict';
+const $ = id=>document.getElementById(id);
+const colors=['#027668','#a3487c','#2f61b2','#b94c24','#7952a3','#036f92','#947017','#337942','#953e56','#4a56a2','#a14331','#566b22','#496a7e','#805539','#17689f','#71588a'];
+function balanced(xs){
+ if(xs.length===1) return xs[0];
+ const k=xs.length>>1;
+ return [balanced(xs.slice(0,k)),balanced(xs.slice(k))];
+}
+const demos=[
+ ['First steps',[0,2,1,3]],['Interlace',[6,2,5,1,3,4,0,7]],
+ ['Offset',[3,5,2,0,9,1,6,8,4,7]],['Local trap',[8,3,6,1,10,2,5,4,11,9,0,7]],
+ ['Folded grid',[9,2,5,12,8,6,0,13,10,3,7,15,4,14,11,1]]
+];
+demos.forEach(([name,ids],i)=>$('cases').add(new Option(ids.length+' leaves · '+name,i)));
+function parsePair(input){
+ const raw=Array.isArray(input)?input:input?.trees;
+ if(!Array.isArray(raw)||raw.length!==2)throw Error('Supply two trees inside one outer array.');
+ const trees=raw.map((root,i)=>{
+  const nodes=[],seen=new Set();
+  function parse(t,depth){
+   if(depth>15)throw Error('A tree can have at most 16 leaves.');
+   if(Array.isArray(t)&&t.length===2){
+    const a=parse(t[0],depth+1),b=parse(t[1],depth+1);
+    const v={a,b,index:nodes.length,mask:a.mask|b.mask,height:1+Math.max(a.height,b.height)};
+    nodes.push(v);return v;
+   }
+   if(!Number.isInteger(t)||t<0||t>=16)throw Error('Use integer labels from 0 to 15. Every branch needs two children.');
+   if(seen.has(t))throw Error('Repeated label '+t+' on the '+(i?'right':'left')+' tree.');
+   seen.add(t);return {label:t,height:0,mask:1<<t};
+  }
+  const tree=parse(root,0),n=seen.size;
+  if(n<2||tree.mask!==(1<<n)-1)throw Error('Label each tree consecutively from 0 and use at least two leaves.');
+  return {tree,nodes,n};
+ });
+ if(trees[0].n!==trees[1].n)throw Error('Use the same leaf labels in both trees.');
+ return {trees,raw,n:trees[0].n};
+}
+const bits=x=>{let n=0;while(x){x&=x-1;n++}return n};
+function interaction(pair){
+ // Each leaf pair appears at its two lowest common ancestors, once.
+ return pair.trees[0].nodes.map(l=>pair.trees[1].nodes.map(r=>
+   bits(l.a.mask&r.a.mask)*bits(l.b.mask&r.b.mask)-bits(l.a.mask&r.b.mask)*bits(l.b.mask&r.a.mask)));
+}
+function order(v,mask,list=[]){
+ if(!v.height)list.push(v.label);
+ else {const rev=(mask>>v.index)&1;order(rev?v.b:v.a,mask,list);order(rev?v.a:v.b,mask,list)}
+ return list;
+}
+function actual(pair,masks){
+ const orders=pair.trees.map(({tree},i)=>order(tree,masks[i]));
+ const [left,right]=orders,rank=[];right.forEach((x,i)=>rank[x]=i);
+ let count=0;
+ for(let i=0;i<left.length;i++)for(let j=0;j<i;j++)if(rank[left[i]]<rank[left[j]])count++;
+ return {count,orders,masks};
+}
+function evaluate(pair){
+ const M=interaction(pair),n=pair.n,m=n-1,total=n*(n-1)/2;
+ const Mt=M.map((_,j)=>M.map(row=>row[j]));
+ function response(rows,mask){
+  let score=0,flips=0;
+  for(let i=0;i<m;i++){
+   const row=rows[i];let sum=0;
+   for(let j=0;j<m;j++)sum+=mask&(1<<j)?-row[j]:row[j];
+   score+=Math.abs(sum);if(sum<0)flips|=1<<i;
+  }
+  return [(total-score)/2,flips];
+ }
+ function verify(a,b,count){
+  const result=actual(pair,[a,b]);
+  if(result.count!==count)throw Error('Independent crossing recount failed.');
+  return result;
+ }
+ let local=actual(pair,[0,0]);
+ while(true){
+  const [mid,b]=response(Mt,local.masks[0]),[value,a]=response(M,b);
+  if(mid>local.count||value>mid)throw Error('Monotonicity check failed.');
+  const done=value===local.count;local=verify(a,b,value);
+  if(done)break;
+ }
+ const layouts=1<<(n-2),histogram={};let optimum={count:Infinity};
+ for(let a=0;a<layouts;a++){
+  const [value,b]=response(Mt,a);histogram[value]=(histogram[value]||0)+1;
+  if(value<optimum.count)optimum=verify(a,b,value);
+ }
+ if(local.count<optimum.count)throw Error('Local and exact checks disagree.');
+ return {local,optimum,layouts,histogram,total};
+}
+let pair,proof,masks=[0,0],traced=null;
+function load(raw,custom=false){
+ const next=parsePair(raw),result=evaluate(next);
+ pair=next;proof=result;
+ const select=$('cases');if(select.options.length>demos.length)select.remove(demos.length);
+ if(custom){select.add(new Option(pair.n+' leaves · Custom','custom'));select.value='custom'}
+ $('quick').textContent=proof.local.count;$('exact').textContent=proof.optimum.count;
+ $('scope').textContent=proof.layouts.toLocaleString('en-US')+' left '+(proof.layouts===1?'layout':'layouts')+' checked with the root fixed.';
+ show([0,0]);
+}
+function preset(i){
+ const y=demos[i][1];$('cases').value=String(i);
+ load([balanced(y.map((_,i)=>i)),balanced(y)]);
+}
+function show(next,keepTrace=false){
+ masks=next.slice();if(!keepTrace)traced=null;
+ const current=actual(pair,masks),v=current.count,bottom=proof.optimum.count,gap=v-bottom;
+ if(gap<0)throw Error('Inconsistent minimum.');
+ $('score').textContent=v;
+ $('gap').textContent=gap?'+'+gap+' above min':'Minimum reached';
+ $('gap').classList.toggle('at',!gap);
+ $('scoreNote').textContent='Out of '+proof.total+' possible '+(proof.total===1?'pair':'pairs');
+ $('meter').style.width=100*v/proof.total+'%';$('floor').style.left=100*bottom/proof.total+'%';
+ $('check').textContent=traced===null?'Both layouts verified by direct recount.':'Tracing label '+traced+'. Tap again to clear.';
+ draw();
+}
+function draw(){
+ const svg=$('board'),W=Math.round(svg.getBoundingClientRect().width);
+ if(!W||!pair)return;
+ const small=W<460,n=pair.n,margin=small?16:24,dy=Math.max(small?28:29,Math.min(small?33:46,(small?300:399)/(n-1)));
+ const H=Math.max(small?205:324,dy*(n-1)+2*(margin+9));
+ const pad=(H-(n-1)*dy)/2;
+ const labelX=Math.max(small?72:128,Math.round(W*(small?.255:.248)));
+ const coords=[[],[]],edges=[],trees=[],controls=[],labels=[];
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.height=H+'px';
+ function point(v,x,y,side){
+  const flipped=(masks[side]>>v.index)&1, k=side+'-'+v.index;
+  const name=(side?'Right':'Left')+' split '+(v.index+1)+', flip children';
+  controls.push(`<g id="v${k}" class="flip ${flipped?'switched':''}" tabindex="0" role="button" aria-label="${name}" aria-pressed="${!!flipped}" data-side="${side}" data-id="${v.index}" transform="translate(${x} ${y})"><circle r="${small?14:16}" fill="transparent"/><circle class="pivot" r="${small?6.1:7.4}"/><path class="tick" d="M-2.8 0h5.6M0-2.8v5.6" stroke="#226857" stroke-width="1.35" stroke-linecap="round" transform="rotate(${flipped?45:0})"/></g>`);
+ }
+ pair.trees.forEach(({tree},side)=>{
+  let index=0;
+  const mirror=x=>side?W-x:x;
+  function place(v){
+   if(!v.height){
+    const x=mirror(labelX),y=pad+(index++)*dy,id=v.label,fill=colors[id];
+    coords[side][id]=y;
+    const muted=traced!==null&&traced!==id;
+    labels.push(`<g id="l${side}-${id}" class="leaf" data-label="${id}" tabindex="0" role="button" aria-label="Trace label ${id}" aria-pressed="${traced===id}" transform="translate(${x} ${y})" opacity="${muted?.54:1}"><rect x="-14" y="-13" width="28" height="26" rx="6" fill="transparent"/><rect x="-11.5" y="-10" width="23" height="20" rx="6" fill="${fill}"/><text text-anchor="middle" y="4" font-size="12" font-weight="600" fill="white">${id}</text></g>`);
+    return [x,y];
+   }
+   const rev=(masks[side]>>v.index)&1,[xa,ya]=place(rev?v.b:v.a),[xb,yb]=place(rev?v.a:v.b);
+   const y=(ya+yb)/2,x=mirror(labelX-16-(labelX-16-margin)*v.height/tree.height);
+   trees.push(`<path class="branch" d="M${xa} ${ya}H${x}V${yb}H${xb}"/>`);
+   point(v,x,y,side);return [x,y];
+  }
+  place(tree);
+ });
+ for(let id=0;id<n;id++){
+  const active=id===traced,muted=traced!==null&&!active;
+  const edge=`<path d="M${labelX} ${coords[0][id]}L${W-labelX} ${coords[1][id]}" fill="none" stroke="${colors[id]}" stroke-width="${active?3.6:small?1.8:2.1}" opacity="${muted?.12:.94}" data-label="${id}" class="edge"/>`;
+  active?edges.push(edge):edges.unshift(edge);
+ }
+ svg.innerHTML=trees.join('')+edges.join('')+controls.join('')+labels.join('');
+}
+function activate(event){
+ const item=event.target.closest('[data-side],[data-label]');if(!item)return;
+ if(event.type==='keydown'){
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  event.preventDefault();
+ }
+ const {label,side,id}=item.dataset,next=masks.slice();
+ if(label!==undefined)traced=traced===+label?null:+label;
+ else next[+side]^=1<<+id;
+ show(next,true);
+ if(event.type==='keydown'&&item.id)$(item.id).focus({preventScroll:true});
+}
+$('board').addEventListener('click',activate);$('board').addEventListener('keydown',activate);
+$('cases').onchange=e=>{if(e.target.value!=='custom')preset(+e.target.value)};
+$('rematch').onclick=()=>{
+ const ids=Array.from({length:pair.n},(_,i)=>i);
+ do{for(let i=pair.n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}while(ids.every((x,i)=>x===i));
+ function permute(t){return Array.isArray(t)?t.map(permute):ids[t]}
+ load([pair.raw[0],permute(pair.raw[1])],true);
+};
+$('tryLocal').onclick=()=>show(proof.local.masks);
+$('solve').onclick=()=>show(proof.optimum.masks);
+$('reset').onclick=()=>show([0,0]);
+$('help').onclick=()=>{$('method').open=true};
+$('import').onclick=()=>{
+ $('json').value=JSON.stringify(pair.raw);$('err').textContent='';
+ $('editor').showModal();$('json').select();
+};
+$('cancel').onclick=()=>$('editor').close();
+$('apply').onclick=()=>{
+ try{load(JSON.parse($('json').value),true);$('editor').close()}
+ catch(e){$('err').textContent=e instanceof SyntaxError?'Check the brackets, commas and numbers in the JSON.':e.message}
+};
+$('export').onclick=()=>{
+ const record={tool:'CETRISx2',version:1,trees:pair.raw,n:pair.n,maskOrder:'Original left-to-right postorder of each tree, bit 0 first',rootFixed:'Left, unflipped',current:actual(pair,masks),...proof};
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
+ link.download='CETRISx2-'+pair.n+'-leaves.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+preset(1);
+window.addEventListener('resize',draw);
+</script>
+</body>
+</html>
